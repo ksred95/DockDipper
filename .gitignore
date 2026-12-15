@@ -1,0 +1,8 @@
+# Build output
+build/
+
+# macOS
+.DS_Store
+
+# Packaged releases are attached to GitHub Releases, not committed
+*.zip
