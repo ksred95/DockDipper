@@ -51,7 +51,10 @@ final class DockMonitor {
     /// Frames of windows before we maximised them, so a second click can restore them.
     private var saved: [(AXUIElement, CGRect)] = []
 
+    /// Your own Dock auto-hide setting, put back on quit. It is also saved to disk whenever we have changed
+    /// the Dock away from it, so it survives a crash or force quit (see `setAutoHide`).
     private let originalAutoHide: Bool
+    private static let savedOriginalKey = "originalAutoHide"
     private var lastApplied: Bool?
     private var showStreak = 0
     private var timer: Timer?
@@ -101,7 +104,8 @@ final class DockMonitor {
         margin = CGFloat(d.double(forKey: "margin"))
         maximiseHidesDock = d.bool(forKey: "maximiseHidesDock")
         greenButtonMaximise = d.bool(forKey: "greenButtonMaximise")
-        originalAutoHide = CoreDockGetAutoHideEnabled()
+        // A saved value means the last run ended without restoring the Dock, so trust it over the current state.
+        originalAutoHide = d.object(forKey: Self.savedOriginalKey) as? Bool ?? CoreDockGetAutoHideEnabled()
     }
 
     func start() {
@@ -121,11 +125,11 @@ final class DockMonitor {
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil, queue: .main) { [weak self] _ in self?.tick() }
-        if enabled { tick() }
+        if enabled { tick() } else { restoreOriginal() }
     }
 
     func restoreOriginal() {
-        if CoreDockGetAutoHideEnabled() != originalAutoHide { CoreDockSetAutoHideEnabled(originalAutoHide) }
+        setAutoHide(originalAutoHide)
         lastApplied = nil
         showStreak = 0
         held.removeAll()
@@ -181,7 +185,15 @@ final class DockMonitor {
     private func apply(hide: Bool) {
         if lastApplied == hide, CoreDockGetAutoHideEnabled() == hide { return }
         lastApplied = hide
+        setAutoHide(hide)
+    }
+
+    /// The only place that changes the Dock. The original setting is on disk exactly while the Dock differs from it.
+    private func setAutoHide(_ hide: Bool) {
+        let d = UserDefaults.standard
+        if hide != originalAutoHide { d.set(originalAutoHide, forKey: Self.savedOriginalKey) }
         if CoreDockGetAutoHideEnabled() != hide { CoreDockSetAutoHideEnabled(hide) }
+        if hide == originalAutoHide { d.removeObject(forKey: Self.savedOriginalKey) }
     }
 
     private func fillsUsableArea(_ r: CGRect, _ v: CGRect, tol: CGFloat = 10) -> Bool {
