@@ -40,8 +40,8 @@ It's inspired by [IntelliDock](https://mightymac.app/intellidock/), with a few e
 
 ### Option 1: Download the app (Apple Silicon Macs)
 
-1. Go to the [**Releases**](../../releases) page and download `DockDipper-1.0-AppleSilicon.zip`.
-2. Unzip it and drag **DockDipper.app** into your **Applications** folder.
+1. Go to the [**Releases**](../../releases) page and download `DockDipper-1.1-AppleSilicon.dmg` (or the `.zip`, if you prefer).
+2. Open the file you downloaded and drag **DockDipper** into your **Applications** folder.
 3. Open it. macOS will probably refuse the first time, because the app isn't notarised by Apple (see [Limitations](#limitations)). To allow it:
    - Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to DockDipper, or
    - run this in Terminal, then open the app again:
@@ -117,7 +117,7 @@ tccutil reset ListenEvent com.example.DockDipper
 
 **A window stops short of the bottom of the screen.** A few apps enforce a maximum window size and refuse to be stretched. If you hit one, please open an issue and say which app it is.
 
-**The Dock is stuck hidden.** Choose **Dock Hiding: OFF** from the menu, or quit DockDipper. Either restores your normal Dock setting.
+**The Dock is stuck hidden.** Choose **Dock Hiding: OFF** from the menu, or quit DockDipper. Either restores your normal Dock setting. If version 1.0 crashed or was force quit while the Dock was hidden, it can mistake hidden for your normal setting. To fix that, quit DockDipper, turn off **Automatically hide and show the Dock** in **System Settings > Desktop & Dock**, then reopen it. Version 1.1 and later recover on their own the next time they open.
 
 **Something else is off.** Turn on the diagnostic log, repeat the problem, then attach the log to an issue:
 
